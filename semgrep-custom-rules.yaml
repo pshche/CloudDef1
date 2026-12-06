@@ -1,0 +1,13 @@
+rules:
+  - id: sql-injection-fstring
+    patterns:
+      - pattern: |
+          $SQL += f"..."
+    message: >
+      Potential SQL Injection via f-string. Ensure user input is passed via
+      parameterized placeholders ($1, $2, ...), not interpolated.
+    languages: [python]
+    severity: ERROR
+    metadata:
+      category: security
+      cwe: "CWE-89: SQL Injection"
