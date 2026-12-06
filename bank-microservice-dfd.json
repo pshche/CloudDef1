@@ -1,0 +1,1621 @@
+{
+  "summary": {
+    "title": "Bank Microservice",
+    "owner": "Pavel Shcherbakov m25-545",
+    "description": "Threat model for Bank Microservice (FastAPI + PostgreSQL + Redis). Auth via X-User-Id (training stub).",
+    "id": 0,
+    "threatTop": 13
+  },
+  "detail": {
+    "contributors": [
+      {
+        "name": "Pavel Shcherbakov m25-545"
+      }
+    ],
+    "reviewer": "",
+    "threats": [],
+    "diagrams": [
+      {
+        "id": 0,
+        "title": "DFD - Bank Microservice",
+        "diagramType": "STRIDE",
+        "placeholder": "Bank Microservice DFD",
+        "thumbnail": "./public/content/images/thumbnail.stride.jpg",
+        "version": "2.6.2",
+        "width": 1200,
+        "height": 800,
+        "cells": [
+          {
+            "position": {
+              "x": 320,
+              "y": -10
+            },
+            "size": {
+              "width": 1190,
+              "height": 740
+            },
+            "attrs": {
+              "text": {
+                "text": "TB1: Backend + Data Layer"
+              }
+            },
+            "visible": true,
+            "shape": "trust-boundary-box",
+            "zIndex": 1,
+            "id": "tb1-backend",
+            "data": {
+              "type": "tm.BoundaryBox",
+              "name": "TB1: Backend + Data Layer",
+              "description": "Internal trusted zone.",
+              "outOfScope": false,
+              "reasonOutOfScope": "",
+              "hasOpenThreats": false,
+              "threats": [],
+              "containedElements": [
+                "p1-api",
+                "p2-auth",
+                "p3-crud",
+                "ds1-postgres",
+                "ds2-redis"
+              ],
+              "crossingFlows": [
+                "df2-p1-ee1",
+                "df7-ds1-p3",
+                "df1-ee1-p1"
+              ]
+            }
+          },
+          {
+            "position": {
+              "x": 40,
+              "y": 390
+            },
+            "size": {
+              "width": 110,
+              "height": 80
+            },
+            "attrs": {
+              "text": {
+                "text": "EE1: Client"
+              },
+              "body": {
+                "stroke": "red",
+                "strokeWidth": 2.5,
+                "strokeDasharray": null
+              }
+            },
+            "visible": true,
+            "shape": "actor",
+            "zIndex": 2,
+            "ports": {
+              "groups": {
+                "top": {
+                  "position": "top",
+                  "attrs": {
+                    "circle": {
+                      "r": 4,
+                      "magnet": true,
+                      "stroke": "#5F95FF",
+                      "strokeWidth": 1,
+                      "fill": "#fff",
+                      "style": {
+                        "visibility": "hidden"
+                      }
+                    }
+                  }
+                },
+                "right": {
+                  "position": "right",
+                  "attrs": {
+                    "circle": {
+                      "r": 4,
+                      "magnet": true,
+                      "stroke": "#5F95FF",
+                      "strokeWidth": 1,
+                      "fill": "#fff",
+                      "style": {
+                        "visibility": "hidden"
+                      }
+                    }
+                  }
+                },
+                "bottom": {
+                  "position": "bottom",
+                  "attrs": {
+                    "circle": {
+                      "r": 4,
+                      "magnet": true,
+                      "stroke": "#5F95FF",
+                      "strokeWidth": 1,
+                      "fill": "#fff",
+                      "style": {
+                        "visibility": "hidden"
+                      }
+                    }
+                  }
+                },
+                "left": {
+                  "position": "left",
+                  "attrs": {
+                    "circle": {
+                      "r": 4,
+                      "magnet": true,
+                      "stroke": "#5F95FF",
+                      "strokeWidth": 1,
+                      "fill": "#fff",
+                      "style": {
+                        "visibility": "hidden"
+                      }
+                    }
+                  }
+                }
+              },
+              "items": [
+                {
+                  "group": "top",
+                  "id": "20a5727c-6231-4eac-a2db-ddd3f6e8ca50"
+                },
+                {
+                  "group": "right",
+                  "id": "bdeba606-72c2-40e8-929f-2e318e0d95c0"
+                },
+                {
+                  "group": "bottom",
+                  "id": "5da515bb-095e-444c-b482-be9fdf746c51"
+                },
+                {
+                  "group": "left",
+                  "id": "7254d166-35ad-43c9-82c8-c7feb54ba03e"
+                }
+              ]
+            },
+            "id": "ee1-client",
+            "data": {
+              "type": "tm.Actor",
+              "name": "EE1: Client (Postman/curl)",
+              "description": "External user sends HTTP requests with X-User-Id header.",
+              "outOfScope": false,
+              "reasonOutOfScope": "",
+              "hasOpenThreats": true,
+              "isTrustBoundary": false,
+              "threats": [
+                {
+                  "id": "t13",
+                  "title": "T13: No client authentication at transport",
+                  "description": "No mTLS / API-key / OAuth2. Any client can call the API.",
+                  "severity": "High",
+                  "type": "Spoofing",
+                  "status": "Open",
+                  "mitigations": "Add API-gateway / mTLS / OAuth2.",
+                  "modelType": "STRIDE",
+                  "mitigation": "Implement mTLS, API keys, or OAuth2 authentication at the API gateway level.",
+                  "new": false
+                }
+              ],
+              "threatFrequency": {
+                "spoofing": 1,
+                "repudiation": 0
+              }
+            }
+          },
+          {
+            "position": {
+              "x": 420,
+              "y": 210
+            },
+            "size": {
+              "width": 110,
+              "height": 80
+            },
+            "attrs": {
+              "text": {
+                "text": "P1: FastAPI Router"
+              },
+              "body": {
+                "stroke": "red",
+                "strokeWidth": 2.5,
+                "strokeDasharray": null
+              }
+            },
+            "visible": true,
+            "shape": "process",
+            "zIndex": 2,
+            "ports": {
+              "groups": {
+                "top": {
+                  "position": "top",
+                  "attrs": {
+                    "circle": {
+                      "r": 4,
+                      "magnet": true,
+                      "stroke": "#5F95FF",
+                      "strokeWidth": 1,
+                      "fill": "#fff",
+                      "style": {
+                        "visibility": "hidden"
+                      }
+                    }
+                  }
+                },
+                "right": {
+                  "position": "right",
+                  "attrs": {
+                    "circle": {
+                      "r": 4,
+                      "magnet": true,
+                      "stroke": "#5F95FF",
+                      "strokeWidth": 1,
+                      "fill": "#fff",
+                      "style": {
+                        "visibility": "hidden"
+                      }
+                    }
+                  }
+                },
+                "bottom": {
+                  "position": "bottom",
+                  "attrs": {
+                    "circle": {
+                      "r": 4,
+                      "magnet": true,
+                      "stroke": "#5F95FF",
+                      "strokeWidth": 1,
+                      "fill": "#fff",
+                      "style": {
+                        "visibility": "hidden"
+                      }
+                    }
+                  }
+                },
+                "left": {
+                  "position": "left",
+                  "attrs": {
+                    "circle": {
+                      "r": 4,
+                      "magnet": true,
+                      "stroke": "#5F95FF",
+                      "strokeWidth": 1,
+                      "fill": "#fff",
+                      "style": {
+                        "visibility": "hidden"
+                      }
+                    }
+                  }
+                }
+              },
+              "items": [
+                {
+                  "group": "top",
+                  "id": "78b356c6-56a9-4743-9b4a-cb16f7066e1b"
+                },
+                {
+                  "group": "right",
+                  "id": "7f7899e0-0caa-47cc-be52-432ce674c6d6"
+                },
+                {
+                  "group": "bottom",
+                  "id": "6e6dff91-07a4-4092-b38e-070f800c1f93"
+                },
+                {
+                  "group": "left",
+                  "id": "bd5ecc7b-5f91-4c89-b2ff-d3dccdb95028"
+                }
+              ]
+            },
+            "id": "p1-api",
+            "data": {
+              "type": "tm.Process",
+              "name": "P1: FastAPI Router (main.py)",
+              "description": "Endpoints: POST /transfer, GET /transactions.",
+              "outOfScope": false,
+              "reasonOutOfScope": "",
+              "hasOpenThreats": true,
+              "protocol": "HTTP",
+              "isTrustBoundary": false,
+              "threats": [
+                {
+                  "id": "t5",
+                  "title": "T5: No rate limiting",
+                  "description": "No throttling on /transfer and /transactions. Request spam overloads API and DB.",
+                  "severity": "Medium",
+                  "type": "Denial of Service",
+                  "status": "Open",
+                  "mitigations": "Add rate-limiting middleware (slowapi / API gateway).",
+                  "modelType": "STRIDE",
+                  "mitigation": "Add rate-limiting middleware (e.g., slowapi) or configure throttling at the API Gateway.",
+                  "new": false
+                },
+                {
+                  "id": "t9",
+                  "title": "T9: Verbose errors leak account existence",
+                  "description": "Distinct messages (From not found / To not found / Forbidden) allow enumeration of account_id.",
+                  "severity": "Medium",
+                  "type": "Information Disclosure",
+                  "status": "Open",
+                  "mitigations": "Unify error messages; return generic 404 for other people's accounts.",
+                  "modelType": "STRIDE",
+                  "mitigation": "Unify error messages. Return generic 403 Forbidden or 404 Not Found to prevent account_id enumeration.",
+                  "new": false
+                },
+                {
+                  "id": "066fb591-24c6-423f-8799-6ae38055cde7",
+                  "title": "T14: No request logging",
+                  "status": "Open",
+                  "severity": "Medium",
+                  "type": "Repudiation",
+                  "description": "API does not log incoming requests (IP, user_id, endpoint). Difficult to investigate incidents or prove unauthorized access attempts.",
+                  "mitigation": "Add middleware for structured request logging (request_id, user_id, IP, status_code).",
+                  "modelType": "STRIDE",
+                  "new": false,
+                  "number": 101,
+                  "score": ""
+                }
+              ],
+              "threatFrequency": {
+                "spoofing": 0,
+                "tampering": 0,
+                "repudiation": 1,
+                "informationDisclosure": 0,
+                "denialOfService": 0,
+                "elevationOfPrivilege": 0
+              }
+            }
+          },
+          {
+            "position": {
+              "x": 740,
+              "y": 30
+            },
+            "size": {
+              "width": 110,
+              "height": 80
+            },
+            "attrs": {
+              "text": {
+                "text": "P2: Auth"
+              },
+              "body": {
+                "stroke": "red",
+                "strokeWidth": 2.5,
+                "strokeDasharray": null
+              }
+            },
+            "visible": true,
+            "shape": "process",
+            "zIndex": 2,
+            "ports": {
+              "groups": {
+                "top": {
+                  "position": "top",
+                  "attrs": {
+                    "circle": {
+                      "r": 4,
+                      "magnet": true,
+                      "stroke": "#5F95FF",
+                      "strokeWidth": 1,
+                      "fill": "#fff",
+                      "style": {
+                        "visibility": "hidden"
+                      }
+                    }
+                  }
+                },
+                "right": {
+                  "position": "right",
+                  "attrs": {
+                    "circle": {
+                      "r": 4,
+                      "magnet": true,
+                      "stroke": "#5F95FF",
+                      "strokeWidth": 1,
+                      "fill": "#fff",
+                      "style": {
+                        "visibility": "hidden"
+                      }
+                    }
+                  }
+                },
+                "bottom": {
+                  "position": "bottom",
+                  "attrs": {
+                    "circle": {
+                      "r": 4,
+                      "magnet": true,
+                      "stroke": "#5F95FF",
+                      "strokeWidth": 1,
+                      "fill": "#fff",
+                      "style": {
+                        "visibility": "hidden"
+                      }
+                    }
+                  }
+                },
+                "left": {
+                  "position": "left",
+                  "attrs": {
+                    "circle": {
+                      "r": 4,
+                      "magnet": true,
+                      "stroke": "#5F95FF",
+                      "strokeWidth": 1,
+                      "fill": "#fff",
+                      "style": {
+                        "visibility": "hidden"
+                      }
+                    }
+                  }
+                }
+              },
+              "items": [
+                {
+                  "group": "top",
+                  "id": "bd1517dd-4c4b-451e-a4e1-57525149df86"
+                },
+                {
+                  "group": "right",
+                  "id": "5c69e90e-9a72-436c-bde9-e0725a133f45"
+                },
+                {
+                  "group": "bottom",
+                  "id": "190faf1a-e501-413e-8ad0-3fa1a84a81d3"
+                },
+                {
+                  "group": "left",
+                  "id": "c6041de9-bd54-4c85-999f-3d62330d7cd7"
+                }
+              ]
+            },
+            "id": "p2-auth",
+            "data": {
+              "type": "tm.Process",
+              "name": "P2: Auth (security.py)",
+              "description": "Extracts user_id from X-User-Id header.",
+              "outOfScope": false,
+              "reasonOutOfScope": "",
+              "hasOpenThreats": true,
+              "protocol": "",
+              "isTrustBoundary": false,
+              "threats": [
+                {
+                  "id": "t1",
+                  "title": "T1: Identity from client-controlled header",
+                  "description": "X-User-Id is accepted from client without signature/JWT. Anyone sets X-User-Id: 2 to act as user 2. security.py:get_current_user_id.",
+                  "severity": "Critical",
+                  "type": "Spoofing",
+                  "status": "Open",
+                  "mitigations": "Replace with signed JWT / OAuth2; extract user_id only from verified token.",
+                  "modelType": "STRIDE",
+                  "mitigation": "Replace X-User-Id with signed JWT/OAuth2. Extract user_id only from a verified token.",
+                  "new": false
+                },
+                {
+                  "id": "b2ee6c02-1338-4578-b698-b0e91e3d2239",
+                  "title": "T15: Integer parsing bypass",
+                  "status": "Open",
+                  "severity": "Low",
+                  "type": "Tampering",
+                  "description": "The int() conversion in security.py does not enforce positive numbers. A negative X-User-Id (e.g., -1) might bypass simplistic downstream checks if any exist.",
+                  "mitigation": "Enforce user_id > 0 check and proper JWT validation.",
+                  "modelType": "STRIDE",
+                  "new": false,
+                  "number": 102,
+                  "score": ""
+                },
+                {
+                  "id": "361a4c39-b891-4611-83c0-bb2871b90585",
+                  "title": "T16: Auth error information leak",
+                  "status": "Open",
+                  "severity": "Low",
+                  "type": "Information disclosure",
+                  "description": "Distinct error messages (400 Invalid X-User-Id vs 401 Missing X-User-Id) reveal internal validation logic to attackers.",
+                  "mitigation": "Return a generic 401 Unauthorized for all auth failures.",
+                  "modelType": "STRIDE",
+                  "new": false,
+                  "number": 103,
+                  "score": ""
+                }
+              ],
+              "threatFrequency": {
+                "spoofing": 1,
+                "tampering": 1,
+                "repudiation": 0,
+                "informationDisclosure": 1,
+                "denialOfService": 0,
+                "elevationOfPrivilege": 0
+              }
+            }
+          },
+          {
+            "position": {
+              "x": 690,
+              "y": 440
+            },
+            "size": {
+              "width": 110,
+              "height": 80
+            },
+            "attrs": {
+              "text": {
+                "text": "P3: CRUD"
+              },
+              "body": {
+                "stroke": "red",
+                "strokeWidth": 2.5,
+                "strokeDasharray": null
+              }
+            },
+            "visible": true,
+            "shape": "process",
+            "zIndex": 2,
+            "ports": {
+              "groups": {
+                "top": {
+                  "position": "top",
+                  "attrs": {
+                    "circle": {
+                      "r": 4,
+                      "magnet": true,
+                      "stroke": "#5F95FF",
+                      "strokeWidth": 1,
+                      "fill": "#fff",
+                      "style": {
+                        "visibility": "hidden"
+                      }
+                    }
+                  }
+                },
+                "right": {
+                  "position": "right",
+                  "attrs": {
+                    "circle": {
+                      "r": 4,
+                      "magnet": true,
+                      "stroke": "#5F95FF",
+                      "strokeWidth": 1,
+                      "fill": "#fff",
+                      "style": {
+                        "visibility": "hidden"
+                      }
+                    }
+                  }
+                },
+                "bottom": {
+                  "position": "bottom",
+                  "attrs": {
+                    "circle": {
+                      "r": 4,
+                      "magnet": true,
+                      "stroke": "#5F95FF",
+                      "strokeWidth": 1,
+                      "fill": "#fff",
+                      "style": {
+                        "visibility": "hidden"
+                      }
+                    }
+                  }
+                },
+                "left": {
+                  "position": "left",
+                  "attrs": {
+                    "circle": {
+                      "r": 4,
+                      "magnet": true,
+                      "stroke": "#5F95FF",
+                      "strokeWidth": 1,
+                      "fill": "#fff",
+                      "style": {
+                        "visibility": "hidden"
+                      }
+                    }
+                  }
+                }
+              },
+              "items": [
+                {
+                  "group": "top",
+                  "id": "ae517b33-bd4c-458d-9474-8c096f9b788a"
+                },
+                {
+                  "group": "right",
+                  "id": "b5e08e40-c82b-4d39-9606-4d44c3722b1d"
+                },
+                {
+                  "group": "bottom",
+                  "id": "6d41ba04-ffa1-467b-8478-5f2570daa64d"
+                },
+                {
+                  "group": "left",
+                  "id": "bc79a803-554d-43cd-9f61-0980faabf0ca"
+                }
+              ]
+            },
+            "id": "p3-crud",
+            "data": {
+              "type": "tm.Process",
+              "name": "P3: CRUD / Business Logic (crud.py)",
+              "description": "transfer, list_transactions, _must_own_account.",
+              "outOfScope": false,
+              "reasonOutOfScope": "",
+              "hasOpenThreats": true,
+              "protocol": "",
+              "isTrustBoundary": false,
+              "threats": [
+                {
+                  "id": "t2",
+                  "title": "T2: IDOR - read any user's transactions",
+                  "description": "With spoofed X-User-Id, client reads another user's transaction history via GET /transactions. crud.py:list_transactions.",
+                  "severity": "Critical",
+                  "type": "Information Disclosure",
+                  "status": "Open",
+                  "mitigations": "Enforce resource.owner_id == current_user.id; identity from verified JWT.",
+                  "modelType": "STRIDE",
+                  "mitigation": "Enforce authorization check (resource.owner_id == current_user.id) on every endpoint. Add authz unit tests in CI.",
+                  "new": false
+                },
+                {
+                  "id": "t3",
+                  "title": "T3: Transfer from another user's account",
+                  "description": "With spoofed X-User-Id and known from_account_id, _must_own_account passes and transfer executes from another account. crud.py:transfer.",
+                  "severity": "Critical",
+                  "type": "Elevation of Privilege",
+                  "status": "Open",
+                  "mitigations": "Identity must come from verified JWT; add business-level authz checks.",
+                  "modelType": "STRIDE",
+                  "mitigation": "Identity must come from a verified JWT. Add explicit business-level authorization checks before executing transfers.\n\n",
+                  "new": false
+                },
+                {
+                  "id": "t4",
+                  "title": "T4: Latent SQL Injection pattern (f-string)",
+                  "description": "SQL built via sql += f\"...\". Currently only integer placeholder {i} is interpolated; user search goes via parameter. Pattern is fragile. crud.py:list_transactions.",
+                  "severity": "Low",
+                  "type": "Tampering",
+                  "status": "Open",
+                  "mitigations": "Use query builder / ORM; ban f-strings in SQL via lint (semgrep/bandit).",
+                  "modelType": "STRIDE",
+                  "mitigation": "Use a query builder or ORM. Ban f-strings in SQL via static analysis (Semgrep/Bandit) in CI pipeline.\n\n",
+                  "new": false
+                },
+                {
+                  "id": "t6",
+                  "title": "T6: No audit trail of transfer initiator",
+                  "description": "transactions table lacks initiator_user_id, IP, user-agent, request-id. db.py:init_db, crud.py:transfer.",
+                  "severity": "Medium",
+                  "type": "Repudiation",
+                  "status": "Open",
+                  "mitigations": "Add audit fields to transactions and log them.",
+                  "modelType": "STRIDE",
+                  "mitigation": "Use a query builder or ORM. Ban f-strings in SQL via static analysis (Semgrep/Bandit) in CI pipeline.\n\n",
+                  "new": false
+                }
+              ],
+              "threatFrequency": {
+                "spoofing": 0,
+                "tampering": 1,
+                "repudiation": 1,
+                "informationDisclosure": 0,
+                "denialOfService": 0,
+                "elevationOfPrivilege": 0
+              }
+            }
+          },
+          {
+            "position": {
+              "x": 1170,
+              "y": 160
+            },
+            "size": {
+              "width": 120,
+              "height": 100
+            },
+            "attrs": {
+              "text": {
+                "text": "DS1: PostgreSQL"
+              },
+              "topLine": {
+                "stroke": "red",
+                "strokeWidth": 2.5,
+                "strokeDasharray": null
+              },
+              "bottomLine": {
+                "stroke": "red",
+                "strokeWidth": 2.5,
+                "strokeDasharray": null
+              }
+            },
+            "visible": true,
+            "shape": "store",
+            "zIndex": 2,
+            "ports": {
+              "groups": {
+                "top": {
+                  "position": "top",
+                  "attrs": {
+                    "circle": {
+                      "r": 4,
+                      "magnet": true,
+                      "stroke": "#5F95FF",
+                      "strokeWidth": 1,
+                      "fill": "#fff",
+                      "style": {
+                        "visibility": "hidden"
+                      }
+                    }
+                  }
+                },
+                "right": {
+                  "position": "right",
+                  "attrs": {
+                    "circle": {
+                      "r": 4,
+                      "magnet": true,
+                      "stroke": "#5F95FF",
+                      "strokeWidth": 1,
+                      "fill": "#fff",
+                      "style": {
+                        "visibility": "hidden"
+                      }
+                    }
+                  }
+                },
+                "bottom": {
+                  "position": "bottom",
+                  "attrs": {
+                    "circle": {
+                      "r": 4,
+                      "magnet": true,
+                      "stroke": "#5F95FF",
+                      "strokeWidth": 1,
+                      "fill": "#fff",
+                      "style": {
+                        "visibility": "hidden"
+                      }
+                    }
+                  }
+                },
+                "left": {
+                  "position": "left",
+                  "attrs": {
+                    "circle": {
+                      "r": 4,
+                      "magnet": true,
+                      "stroke": "#5F95FF",
+                      "strokeWidth": 1,
+                      "fill": "#fff",
+                      "style": {
+                        "visibility": "hidden"
+                      }
+                    }
+                  }
+                }
+              },
+              "items": [
+                {
+                  "group": "top",
+                  "id": "adac9a43-4461-4354-a3ac-7d03ecce45f4"
+                },
+                {
+                  "group": "right",
+                  "id": "6bd92caf-d50d-4320-b08c-3dffdf32d416"
+                },
+                {
+                  "group": "bottom",
+                  "id": "8e458e29-db1e-42a9-be35-ded184f3ecf5"
+                },
+                {
+                  "group": "left",
+                  "id": "d7dd30ec-19fb-49e4-aac6-5d04a284e34f"
+                }
+              ]
+            },
+            "id": "ds1-postgres",
+            "data": {
+              "type": "tm.Store",
+              "name": "DS1: PostgreSQL (accounts, transactions)",
+              "description": "Main data store.",
+              "outOfScope": false,
+              "reasonOutOfScope": "",
+              "hasOpenThreats": true,
+              "isTrustBoundary": false,
+              "threats": [
+                {
+                  "id": "t7",
+                  "title": "T7: DB exposed with default credentials",
+                  "description": "docker-compose.yml publishes 5432 with postgres/postgres. Direct access from outside.",
+                  "severity": "Critical",
+                  "type": "Tampering",
+                  "status": "Open",
+                  "mitigations": "Remove port mapping; use secrets manager; require TLS.",
+                  "modelType": "STRIDE",
+                  "mitigation": "Remove port mapping (5432:5432) in docker-compose.yml. Use a secrets manager for DB credentials instead of hardcoding.",
+                  "new": false
+                },
+                {
+                  "id": "t8",
+                  "title": "T8: Bulk data exfiltration",
+                  "description": "Open port 5432 allows full data dump.",
+                  "severity": "High",
+                  "type": "Information Disclosure",
+                  "status": "Open",
+                  "mitigations": "Remove port mapping; add network policy.",
+                  "modelType": "STRIDE",
+                  "mitigation": "Remove public port mapping. Apply strict network policies so only the API container can reach PostgreSQL.",
+                  "new": false
+                },
+                {
+                  "id": "029b10ab-0f9d-4759-bf4d-d20e164d8d73",
+                  "title": "T17: Connection pool exhaustion",
+                  "status": "Open",
+                  "severity": "Medium",
+                  "type": "Denial of service",
+                  "description": "asyncpg.create_pool(max_size=5) limits connections. A slow query or connection leak can exhaust the pool, causing denial of service for legitimate users.",
+                  "mitigation": "Configure query timeouts, monitor pool usage, and implement rate limiting (see T5).",
+                  "modelType": "STRIDE",
+                  "new": false,
+                  "number": 104,
+                  "score": ""
+                }
+              ],
+              "threatFrequency": {
+                "tampering": 1,
+                "repudiation": 0,
+                "informationDisclosure": 0,
+                "denialOfService": 1
+              }
+            }
+          },
+          {
+            "position": {
+              "x": 1200,
+              "y": 520
+            },
+            "size": {
+              "width": 120,
+              "height": 100
+            },
+            "attrs": {
+              "text": {
+                "text": "DS2: Redis"
+              },
+              "topLine": {
+                "stroke": "red",
+                "strokeWidth": 2.5,
+                "strokeDasharray": null
+              },
+              "bottomLine": {
+                "stroke": "red",
+                "strokeWidth": 2.5,
+                "strokeDasharray": null
+              }
+            },
+            "visible": true,
+            "shape": "store",
+            "zIndex": 2,
+            "ports": {
+              "groups": {
+                "top": {
+                  "position": "top",
+                  "attrs": {
+                    "circle": {
+                      "r": 4,
+                      "magnet": true,
+                      "stroke": "#5F95FF",
+                      "strokeWidth": 1,
+                      "fill": "#fff",
+                      "style": {
+                        "visibility": "hidden"
+                      }
+                    }
+                  }
+                },
+                "right": {
+                  "position": "right",
+                  "attrs": {
+                    "circle": {
+                      "r": 4,
+                      "magnet": true,
+                      "stroke": "#5F95FF",
+                      "strokeWidth": 1,
+                      "fill": "#fff",
+                      "style": {
+                        "visibility": "hidden"
+                      }
+                    }
+                  }
+                },
+                "bottom": {
+                  "position": "bottom",
+                  "attrs": {
+                    "circle": {
+                      "r": 4,
+                      "magnet": true,
+                      "stroke": "#5F95FF",
+                      "strokeWidth": 1,
+                      "fill": "#fff",
+                      "style": {
+                        "visibility": "hidden"
+                      }
+                    }
+                  }
+                },
+                "left": {
+                  "position": "left",
+                  "attrs": {
+                    "circle": {
+                      "r": 4,
+                      "magnet": true,
+                      "stroke": "#5F95FF",
+                      "strokeWidth": 1,
+                      "fill": "#fff",
+                      "style": {
+                        "visibility": "hidden"
+                      }
+                    }
+                  }
+                }
+              },
+              "items": [
+                {
+                  "group": "top",
+                  "id": "8d3cad5f-298e-4971-88d5-dcd2604898f6"
+                },
+                {
+                  "group": "right",
+                  "id": "19e86bae-0403-4dfb-bc0b-e5ff32466cbf"
+                },
+                {
+                  "group": "bottom",
+                  "id": "fb6f5c55-8fce-4967-bb4c-beb70a522063"
+                },
+                {
+                  "group": "left",
+                  "id": "62d16409-1680-47e5-b8e6-324658896088"
+                }
+              ]
+            },
+            "id": "ds2-redis",
+            "data": {
+              "type": "tm.Store",
+              "name": "DS2: Redis (cache)",
+              "description": "Cache of tx lists: tx:{user_id}:{limit}:{search}.",
+              "outOfScope": false,
+              "reasonOutOfScope": "",
+              "hasOpenThreats": true,
+              "isTrustBoundary": false,
+              "threats": [
+                {
+                  "id": "t10",
+                  "title": "T10: Redis exposed without auth",
+                  "description": "docker-compose.yml publishes 6379 without requirepass / ACL.",
+                  "severity": "Critical",
+                  "type": "Information Disclosure",
+                  "status": "Open",
+                  "mitigations": "Remove port mapping; enable requirepass; enable TLS.",
+                  "modelType": "STRIDE",
+                  "mitigation": "Remove port mapping (6379:6379). Enable requirepass and ACL in Redis configuration.",
+                  "new": false
+                },
+                {
+                  "id": "t11",
+                  "title": "T11: Cache poisoning",
+                  "description": "No auth on Redis allows writing arbitrary values to tx:* keys.",
+                  "severity": "High",
+                  "type": "Tampering",
+                  "status": "Open",
+                  "mitigations": "Enable requirepass / ACL.",
+                  "modelType": "STRIDE",
+                  "mitigation": "Enable Redis authentication (requirepass/ACL) and restrict network access to trusted components only.",
+                  "new": false
+                },
+                {
+                  "id": "d80c025a-3090-4b2c-83c9-b4664aae3012",
+                  "title": "T18: Memory exhaustion (OOM)",
+                  "status": "Open",
+                  "severity": "Medium",
+                  "type": "Denial of service",
+                  "description": "Redis runs without maxmemory or eviction policy. Writing large or many cache keys (e.g., long search strings) can exhaust RAM, crashing Redis and degrading API performance.",
+                  "mitigation": "et maxmemory and maxmemory-policy allkeys-lru in Redis config.",
+                  "modelType": "STRIDE",
+                  "new": false,
+                  "number": 105,
+                  "score": ""
+                }
+              ],
+              "threatFrequency": {
+                "tampering": 1,
+                "repudiation": 0,
+                "informationDisclosure": 0,
+                "denialOfService": 1
+              }
+            },
+            "tools": {
+              "items": [
+                "boundary",
+                "button-remove"
+              ],
+              "name": null
+            }
+          },
+          {
+            "shape": "flow",
+            "attrs": {
+              "line": {
+                "stroke": "#333333",
+                "targetMarker": {
+                  "name": "block"
+                },
+                "sourceMarker": {
+                  "name": ""
+                },
+                "strokeDasharray": null
+              },
+              "text": {
+                "text": "DF3: X-User-Id"
+              }
+            },
+            "width": 200,
+            "height": 100,
+            "zIndex": 3,
+            "connector": "smooth",
+            "data": {
+              "type": "tm.Flow",
+              "name": "DF3: X-User-Id header value",
+              "description": "",
+              "outOfScope": false,
+              "isTrustBoundary": false,
+              "reasonOutOfScope": "",
+              "hasOpenThreats": false,
+              "isBidirectional": false,
+              "isEncrypted": false,
+              "isPublicNetwork": false,
+              "protocol": "",
+              "threats": [],
+              "trustBoundaryIds": []
+            },
+            "labels": [
+              "DF3: X-User-Id header value"
+            ],
+            "id": "df3-p1-p2",
+            "source": {
+              "cell": "p1-api",
+              "port": "top"
+            },
+            "target": {
+              "cell": "p2-auth",
+              "port": "bottom"
+            },
+            "vertices": [
+              {
+                "x": 550,
+                "y": 220
+              },
+              {
+                "x": 670,
+                "y": 220
+              }
+            ]
+          },
+          {
+            "shape": "flow",
+            "attrs": {
+              "text": {
+                "text": "DF10: result"
+              }
+            },
+            "width": 200,
+            "height": 100,
+            "zIndex": 3,
+            "connector": "smooth",
+            "data": {
+              "type": "tm.Flow",
+              "name": "DF10: business result",
+              "description": "",
+              "outOfScope": false,
+              "isTrustBoundary": false,
+              "reasonOutOfScope": "",
+              "hasOpenThreats": false,
+              "isBidirectional": false,
+              "isEncrypted": false,
+              "isPublicNetwork": false,
+              "protocol": "",
+              "threats": [],
+              "trustBoundaryIds": []
+            },
+            "labels": [
+              {
+                "attrs": {
+                  "label": {
+                    "text": "Data Flow"
+                  }
+                }
+              }
+            ],
+            "id": "df10-p3-p1",
+            "source": {
+              "cell": "p3-crud",
+              "port": "top"
+            },
+            "target": {
+              "cell": "p1-api",
+              "port": "bottom"
+            }
+          },
+          {
+            "shape": "flow",
+            "attrs": {
+              "line": {
+                "stroke": "#333333",
+                "targetMarker": {
+                  "name": "block"
+                },
+                "sourceMarker": {
+                  "name": ""
+                },
+                "strokeDasharray": null
+              },
+              "text": {
+                "text": "DF8: cache ops"
+              }
+            },
+            "width": 200,
+            "height": 100,
+            "zIndex": 3,
+            "connector": "smooth",
+            "data": {
+              "type": "tm.Flow",
+              "name": "DF8: GET / DELETE cache key",
+              "description": "",
+              "outOfScope": false,
+              "isTrustBoundary": false,
+              "reasonOutOfScope": "",
+              "hasOpenThreats": false,
+              "isBidirectional": false,
+              "isEncrypted": false,
+              "isPublicNetwork": false,
+              "protocol": "Redis",
+              "threats": [],
+              "trustBoundaryIds": []
+            },
+            "labels": [
+              "DF8: GET / DELETE cache key"
+            ],
+            "id": "df8-p3-ds2",
+            "source": {
+              "cell": "p3-crud",
+              "port": "right"
+            },
+            "target": {
+              "cell": "ds2-redis",
+              "port": "left"
+            },
+            "vertices": [
+              {
+                "x": 900,
+                "y": 460
+              }
+            ]
+          },
+          {
+            "shape": "flow",
+            "attrs": {
+              "line": {
+                "stroke": "#333333",
+                "targetMarker": {
+                  "name": "block"
+                },
+                "sourceMarker": {
+                  "name": ""
+                },
+                "strokeDasharray": null
+              },
+              "text": {
+                "text": "DF4: user_id"
+              }
+            },
+            "width": 200,
+            "height": 100,
+            "zIndex": 3,
+            "connector": "smooth",
+            "data": {
+              "type": "tm.Flow",
+              "name": "DF4: user_id (int) / 401 / 400",
+              "description": "",
+              "outOfScope": false,
+              "isTrustBoundary": false,
+              "reasonOutOfScope": "",
+              "hasOpenThreats": false,
+              "isBidirectional": false,
+              "isEncrypted": false,
+              "isPublicNetwork": false,
+              "protocol": "",
+              "threats": [],
+              "trustBoundaryIds": []
+            },
+            "labels": [
+              "DF4: user_id (int) / 401 / 400"
+            ],
+            "id": "df4-p2-p1",
+            "source": {
+              "cell": "p2-auth",
+              "port": "bottom"
+            },
+            "target": {
+              "cell": "p1-api",
+              "port": "top"
+            },
+            "vertices": [
+              {
+                "x": 620,
+                "y": 30
+              }
+            ]
+          },
+          {
+            "shape": "flow",
+            "attrs": {
+              "line": {
+                "stroke": "#333333",
+                "targetMarker": {
+                  "name": "block"
+                },
+                "sourceMarker": {
+                  "name": ""
+                },
+                "strokeDasharray": null
+              },
+              "text": {
+                "text": "DF9: cached value"
+              }
+            },
+            "width": 200,
+            "height": 100,
+            "zIndex": 3,
+            "connector": "smooth",
+            "data": {
+              "type": "tm.Flow",
+              "name": "DF9: cached value / nulll",
+              "description": "",
+              "outOfScope": false,
+              "isTrustBoundary": false,
+              "reasonOutOfScope": "",
+              "hasOpenThreats": false,
+              "isBidirectional": false,
+              "isEncrypted": false,
+              "isPublicNetwork": false,
+              "protocol": "Redis",
+              "threats": [],
+              "trustBoundaryIds": []
+            },
+            "labels": [
+              "DF9: cached value / nulll"
+            ],
+            "id": "df9-ds2-p3",
+            "source": {
+              "cell": "ds2-redis",
+              "port": "left"
+            },
+            "target": {
+              "cell": "p3-crud",
+              "port": "right"
+            },
+            "vertices": [
+              {
+                "x": 1020,
+                "y": 640
+              }
+            ]
+          },
+          {
+            "shape": "flow",
+            "attrs": {
+              "line": {
+                "stroke": "#333333",
+                "targetMarker": {
+                  "name": "block"
+                },
+                "sourceMarker": {
+                  "name": ""
+                },
+                "strokeDasharray": null
+              },
+              "text": {
+                "text": "DF5: business params"
+              }
+            },
+            "width": 200,
+            "height": 100,
+            "zIndex": 3,
+            "connector": "smooth",
+            "data": {
+              "type": "tm.Flow",
+              "name": "DF5: user_id + business params",
+              "description": "",
+              "outOfScope": false,
+              "isTrustBoundary": false,
+              "reasonOutOfScope": "",
+              "hasOpenThreats": false,
+              "isBidirectional": false,
+              "isEncrypted": false,
+              "isPublicNetwork": false,
+              "protocol": "",
+              "threats": [],
+              "trustBoundaryIds": []
+            },
+            "labels": [
+              "DF5: user_id + business params"
+            ],
+            "id": "df5-p1-p3",
+            "source": {
+              "cell": "p1-api",
+              "port": "bottom"
+            },
+            "target": {
+              "cell": "p3-crud",
+              "port": "top"
+            }
+          },
+          {
+            "shape": "flow",
+            "attrs": {
+              "line": {
+                "stroke": "#333333",
+                "targetMarker": {
+                  "name": "block"
+                },
+                "sourceMarker": {
+                  "name": ""
+                },
+                "strokeDasharray": null
+              },
+              "text": {
+                "text": "DF2: HTTP response"
+              }
+            },
+            "width": 200,
+            "height": 100,
+            "zIndex": 3,
+            "connector": "smooth",
+            "data": {
+              "type": "tm.Flow",
+              "name": "DF2: HTTP response (JSON)",
+              "description": "",
+              "outOfScope": false,
+              "isTrustBoundary": false,
+              "reasonOutOfScope": "",
+              "hasOpenThreats": false,
+              "isBidirectional": false,
+              "isEncrypted": false,
+              "isPublicNetwork": true,
+              "protocol": "HTTP",
+              "threats": [],
+              "trustBoundaryIds": [
+                "tb1-backend"
+              ]
+            },
+            "labels": [
+              "DF2: HTTP response (JSON)"
+            ],
+            "id": "df2-p1-ee1",
+            "source": {
+              "cell": "p1-api",
+              "port": "left"
+            },
+            "target": {
+              "cell": "ee1-client",
+              "port": "right"
+            },
+            "vertices": [
+              {
+                "x": 360,
+                "y": 380
+              }
+            ]
+          },
+          {
+            "shape": "flow",
+            "attrs": {
+              "line": {
+                "stroke": "#333333",
+                "targetMarker": {
+                  "name": "block"
+                },
+                "sourceMarker": {
+                  "name": "block"
+                },
+                "strokeDasharray": null
+              },
+              "text": {
+                "text": "DF6: SQL"
+              }
+            },
+            "width": 200,
+            "height": 100,
+            "zIndex": 3,
+            "connector": "smooth",
+            "data": {
+              "type": "tm.Flow",
+              "name": "DF6: parameterized SQL ($1, $2, ...)",
+              "description": "",
+              "outOfScope": false,
+              "isTrustBoundary": false,
+              "reasonOutOfScope": "",
+              "hasOpenThreats": false,
+              "isBidirectional": true,
+              "isEncrypted": false,
+              "isPublicNetwork": false,
+              "protocol": "PostgreSQL",
+              "threats": [],
+              "trustBoundaryIds": []
+            },
+            "labels": [
+              "DF6: parameterized SQL ($1, $2, ...)"
+            ],
+            "id": "df6-p3-ds1",
+            "source": {
+              "cell": "p3-crud",
+              "port": "right"
+            },
+            "target": {
+              "cell": "ds1-postgres",
+              "port": "left"
+            },
+            "vertices": [
+              {
+                "x": 1010,
+                "y": 310
+              }
+            ]
+          },
+          {
+            "shape": "flow",
+            "attrs": {
+              "line": {
+                "stroke": "#333333",
+                "targetMarker": {
+                  "name": "block"
+                },
+                "sourceMarker": {
+                  "name": "block"
+                },
+                "strokeDasharray": null
+              },
+              "text": {
+                "text": "DF7: rows"
+              }
+            },
+            "width": 200,
+            "height": 100,
+            "zIndex": 3,
+            "connector": "smooth",
+            "data": {
+              "type": "tm.Flow",
+              "name": "DF7: result rows",
+              "description": "",
+              "outOfScope": false,
+              "isTrustBoundary": false,
+              "reasonOutOfScope": "",
+              "hasOpenThreats": false,
+              "isBidirectional": true,
+              "isEncrypted": false,
+              "isPublicNetwork": false,
+              "protocol": "PostgreSQL",
+              "threats": [],
+              "trustBoundaryIds": [
+                "tb1-backend"
+              ]
+            },
+            "labels": [
+              "DF7: result rows"
+            ],
+            "id": "df7-ds1-p3",
+            "source": {
+              "x": 1230,
+              "y": 170
+            },
+            "target": {
+              "cell": "p3-crud",
+              "port": "right"
+            },
+            "vertices": [
+              {
+                "x": 1160,
+                "y": 130
+              },
+              {
+                "x": 990,
+                "y": 210
+              },
+              {
+                "x": 840,
+                "y": 300
+              }
+            ]
+          },
+          {
+            "shape": "flow",
+            "attrs": {
+              "line": {
+                "stroke": "red",
+                "strokeWidth": 2.5,
+                "targetMarker": {
+                  "name": "block"
+                },
+                "sourceMarker": {
+                  "name": "block"
+                },
+                "strokeDasharray": null
+              },
+              "text": {
+                "text": "DF1: HTTP request"
+              }
+            },
+            "width": 200,
+            "height": 100,
+            "zIndex": 3,
+            "connector": "smooth",
+            "data": {
+              "type": "tm.Flow",
+              "name": "DF1: HTTP request (X-User-Id + JSON/query)",
+              "description": "",
+              "outOfScope": false,
+              "isTrustBoundary": false,
+              "reasonOutOfScope": "",
+              "hasOpenThreats": true,
+              "isBidirectional": true,
+              "isEncrypted": false,
+              "isPublicNetwork": true,
+              "protocol": "HTTP",
+              "threats": [
+                {
+                  "id": "t12",
+                  "title": "T12: Header spoofing in transit",
+                  "description": "X-User-Id transmitted without TLS. MITM can replace header.",
+                  "severity": "High",
+                  "type": "Tampering",
+                  "status": "Open",
+                  "mitigations": "Add TLS terminator (nginx / traefik) in front of API.",
+                  "modelType": "STRIDE",
+                  "mitigation": "Deploy a TLS terminator (Nginx/Traefik) in front of the API to enforce HTTPS and protect headers in transit.\n\n",
+                  "new": false
+                }
+              ],
+              "trustBoundaryIds": [
+                "tb1-backend"
+              ],
+              "threatFrequency": {
+                "tampering": 1,
+                "informationDisclosure": 0,
+                "denialOfService": 0
+              }
+            },
+            "labels": [
+              "DF1: HTTP request (X-User-Id + JSON/query)"
+            ],
+            "id": "df1-ee1-p1",
+            "source": {
+              "cell": "ee1-client",
+              "port": "right"
+            },
+            "target": {
+              "cell": "p1-api",
+              "port": "left"
+            },
+            "vertices": [
+              {
+                "x": 190,
+                "y": 350
+              },
+              {
+                "x": 300,
+                "y": 300
+              }
+            ]
+          }
+        ]
+      }
+    ],
+    "diagramTop": 10,
+    "threatTop": 105
+  },
+  "version": "2.6.2"
+}
